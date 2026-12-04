@@ -42,4 +42,33 @@ class ExerciseCardViewModel: ObservableObject  {
         
         return measurements
     }
+    
+    func getAllMuscleGroups() async throws -> [MuscleGroup] {
+        var muscleGroups: [MuscleGroup] = []
+        
+        do {
+            muscleGroups = try await MuscleGroupsAPI.shared.getAllMuscleGroups()
+        } catch {
+            print("error fetching muscle groups")
+        }
+        
+        return muscleGroups
+    }
+    
+    
+    func removeExerciseFromStandardWorkout(exercise: String, muscleGroup: String) async throws -> Void {
+        do {
+            try await MuscleGroupsAPI.shared.removeExerciseFromStandardWorkout(exercise: exercise, muscleGroup: muscleGroup)
+        } catch {
+            
+        }
+    }
+    
+    func addExerciseFromStandardWorkout(exercise: String, muscleGroup: String) async throws -> Void {
+        do {
+            try await MuscleGroupsAPI.shared.addExerciseFromStandardWorkout(exercise: exercise, muscleGroup: muscleGroup)
+        } catch {
+            
+        }
+    }
 }

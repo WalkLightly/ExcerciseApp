@@ -31,6 +31,7 @@ struct SettingsView: View {
 
     @State private var csvFileURL: URL?
     @State private var Workouts: [MuscleGroupWorkout] = []
+    @State private var MuscleGroupData: [MuscleGroup] = []
 
     
     let headers = ["ID", "JSON"]
@@ -89,7 +90,15 @@ struct SettingsView: View {
     func fetchData() async throws -> Void {
         exercises = try await viewModel.getAllExercises()
         Workouts = try await homeViewModel.getAllWorkoutData()
-        
+        try await fetchMuscleGroupData()
+    }
+    
+    func fetchMuscleGroupData() async throws -> Void {
+        MuscleGroupData = try await viewModel.getAllMuscleGroups()
+    }
+    
+    func getStandardWorkoutForMuscleGroup(muscleGroup: String) -> [String] {
+        return MuscleGroupData.first(where: { $0.name == muscleGroup })?.standardWorkout ?? [""]
     }
     
     func filterExcercises(muscle: String) -> [Excercise] {
@@ -109,6 +118,7 @@ struct SettingsView: View {
                         .font(.custom("PTSans-Narrow", size: 55))
                         .padding(.top, 20)
                         .foregroundStyle(.black)
+                   
                     if let fileURL = generateCSV() {
                         ShareLink(item: fileURL, preview: SharePreview("Export CSV Data")) {
 //                            Button(action: {
@@ -136,6 +146,8 @@ struct SettingsView: View {
                     }
                 }
                 //.padding(.leading, -200)
+              
+//                Text("\(MuscleGroupData.first(where: { $0.name == "Legs" })?.standardWorkout.joined(separator: ", "))").foregroundStyle(.white)
                 ScrollView {
                     LazyVStack (spacing: 12) {
                         ForEach(MuscleGroups, id: \.self) { muscle in
@@ -159,6 +171,67 @@ struct SettingsView: View {
                                         }
                                         .padding(.bottom, 2)
                                     }
+                                    
+                                    VStack {
+                                        HStack {
+                                            Text("Standard Workout").foregroundStyle(.black)
+                                                .padding(.leading, 10)
+                                                .font(.custom("Poppins-Bold", size: 25))
+                                            Spacer()
+                                            Menu {
+                                                ForEach(exercises.filter{ $0.muscleGroup == muscle}, id: \.self) { exer in
+                                                    Button {
+                                                        Task {
+                                                            try await viewModel.addExerciseFromStandardWorkout(exercise: exer.name, muscleGroup: muscle)
+                                                            
+                                                            try await fetchMuscleGroupData()
+                                                        }
+                                                    } label: {
+                                                        Text(exer.name)
+                                                    }
+                                                }
+                                            } label: {
+                                                
+                                                Image(systemName: "plus")
+                                                    .font(.system(size: 26))
+                                                    .foregroundStyle(.backgroundBlue)
+                                                    .padding(.trailing, 8)
+                                                    .padding(.top, 3)
+                                            }
+                                        }
+                                        .padding(.top, 10)
+                                        ForEach(getStandardWorkoutForMuscleGroup(muscleGroup: muscle), id: \.self) { wrk in
+                                            HStack {
+                                                Text(wrk).foregroundStyle(.black)
+                                                    .padding(.leading, 15)
+                                                    .font(.custom("Poppins-Regular", size: 20))
+
+                                                Spacer()
+                                                Image(
+                                                    systemName:
+                                                        "trash"
+                                                )
+                                                .font(.system(size: 20))
+                                                .foregroundStyle(.red.opacity(0.9))
+                                                .padding(.top, 10)
+                                                .padding(.trailing, 15)
+                                                .onTapGesture {
+                                                    Task {
+                                                        try await viewModel.removeExerciseFromStandardWorkout(exercise: wrk, muscleGroup: muscle)
+                                                        
+                                                        try await fetchMuscleGroupData()
+                                                        
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .frame(width: 370)
+                                    .background(.brown)
+                                    .cornerRadius(10)
+                                    .padding(.bottom, 10)
+                                    .padding(.leading, -10)
+                                    
                                 } label: {
                                     HStack {
                                         VStack {
