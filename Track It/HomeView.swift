@@ -204,7 +204,7 @@ struct HomeView: View {
                 Spacer()
                 if tab == "home" {
                     ScrollView {
-                        CalendarView(changeDate: changeSelectedDate, workoutData: viewModel.exercisesMasterList)
+                        CalendarView(changeDate: changeSelectedDate, workoutData: viewModel.exercisesMasterList, selectedDate: selectedDate)
                             .frame(width: 430)
                             .environmentObject(dateHolder)
                             .padding(.top, 8)
@@ -746,6 +746,7 @@ struct HomeView: View {
             excerciseSetName = ""
             let dateStr = CalendarHelper().formattedDate()
             selectedDate = dateStr
+            
 
             Task {
                try await fetchData()

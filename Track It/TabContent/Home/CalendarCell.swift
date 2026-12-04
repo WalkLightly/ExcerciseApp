@@ -16,6 +16,7 @@ struct CalendarCell: View {
     let daysInMonth: Int
     let daysInPrevMonth: Int
     let workoutData: [MuscleGroupWorkout]
+    let selectedDate: String
     
     func getDayBackground() -> Color {
         
@@ -29,12 +30,23 @@ struct CalendarCell: View {
         
         if (day == monthStruct().dayInt && month == CalendarHelper().monthInt(dateHolder.date)
         && monthStruct().monthType == MonthType.Current && year == Calendar.current.component(.year, from: dateHolder.date)) {
-            return .teal
+            return .teal.opacity(0.25)
         } else if monthStruct().monthType == MonthType.Current {
             return .darkBlue
         } else {
             return .grayBlue.opacity(0.1)
         }
+        
+    }
+    
+    func getDayBorder() -> Color {
+        var monthStr = String((CalendarHelper().monthInt(dateHolder.date)))
+        if monthStr.count == 1 {
+            monthStr = "0" + monthStr
+        }
+        let date = "\(monthStr)/\(monthStruct().dayInt)/\(Calendar.current.component(.year, from: dateHolder.date))"
+               
+        return date == selectedDate && monthStruct().monthType == MonthType.Current  ? .white : .white.opacity(0)
     }
     
     func getDayText() -> Color {
@@ -45,6 +57,7 @@ struct CalendarCell: View {
         let month = calendar.component(.month, from: today)
         let day = calendar.component(.day, from: today)
         let year = calendar.component(.year, from: today)
+
         
         if (day == monthStruct().dayInt && month == CalendarHelper().monthInt(dateHolder.date)
         && monthStruct().monthType == MonthType.Current && year == Calendar.current.component(.year, from: dateHolder.date)) {
@@ -117,9 +130,12 @@ struct CalendarCell: View {
         .background(
            getDayBackground()
         )
+        .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(getDayBorder(), lineWidth: 5)
+            }
         .cornerRadius(10)
         .onAppear {
-            
            
 //            Task {
 //                try await viewModel.getWorkoutsForDate(date: dateString)
@@ -150,7 +166,8 @@ struct CalendarCell_Previews: PreviewProvider {
             startingSpaces: 1,
             daysInMonth: 1,
             daysInPrevMonth: 1,
-            workoutData: MockMuscleGroupWorkout().mockDataList
+            workoutData: MockMuscleGroupWorkout().mockDataList,
+            selectedDate: ""
         )
         .environmentObject(dateHolder)
     }

@@ -10,6 +10,7 @@ import SwiftUI
 struct CalendarView: View {
     let changeDate: (String) -> Void
     let workoutData: [MuscleGroupWorkout]
+    let selectedDate: String
 
     let gridData: [[Int]] = (0...7).map { row in
         (1...7).map { col in (row * 6) + col }
@@ -160,7 +161,8 @@ struct CalendarView: View {
                             startingSpaces: startingSpaces,
                             daysInMonth: daysInMonth,
                             daysInPrevMonth: daysInPrevMonth,
-                            workoutData: workoutData
+                            workoutData: workoutData,
+                            selectedDate: selectedDate
                         )
                         .environmentObject(dateHolder)
                         .onTapGesture {
@@ -202,7 +204,7 @@ struct CalendarView: View {
 
 #Preview {
     let dateHolder = DateHolder()
-    CalendarView(changeDate: { _ in }, workoutData: MockMuscleGroupWorkout().mockDataList)
+    CalendarView(changeDate: { _ in }, workoutData: MockMuscleGroupWorkout().mockDataList, selectedDate: "")
         .environmentObject(dateHolder)
 }
 

@@ -197,7 +197,7 @@ struct SearchView: View {
                                     .font(.custom("Poppins-Bold", size: 15))
                                     .padding(.leading, 20)
                                     .padding(.top, 30)
-                                Text("\(daysWorkedOut)Total")
+                                Text("\(daysWorkedOut) Total")
                                     .foregroundStyle(.grayBlue)
                                     .font(.custom("Poppins-Bold", size: 15))
                                     .padding(.leading, 20)
