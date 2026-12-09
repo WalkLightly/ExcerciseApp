@@ -28,7 +28,7 @@ struct MuscleGroupItem: Identifiable {
     var count: Int
 }
 
-let muscleGroupsCounts: [MuscleGroupItem] = [
+var muscleGroupsCounts: [MuscleGroupItem] = [
     .init(name: "Cardio", color: .cardioAccent, count:  0),
     .init(name: "Legs", color: .legsAccent, count:  0),
     .init(name: "Chest", color: .chestAccent, count:  0),
@@ -66,11 +66,11 @@ struct HomeView: View {
     @State private var showMuscleGroupDropdown: Bool = false
     @State var newMuscleGroupWorkout: MuscleGroupWorkout
     @State var muscleGroupsData: [MuscleGroup] = []
+    @State private var daysWorkedThisYear: Int = 0
     
     @State private var allExercises: [Excercise] = []
 
     @StateObject private var stopwatch = Stopwatch()
-
    
 
     var timeString: String {
@@ -90,6 +90,36 @@ struct HomeView: View {
         currentMeasurements = try await viewModel.getCurrentMeasurements()
         
         muscleGroupsData = try await viewModel.getMuscleGroupData()
+        
+        updateCounts()
+    }
+    
+    func updateCounts() -> Void {
+        // reset all values
+        var datesWorkedForCurrentYear: [String] = []
+        daysWorkedThisYear = 0
+        for index in muscleGroupsCounts.indices {
+            muscleGroupsCounts[index].count = 0
+        }
+        
+        let yearString = Date().formatted(.dateTime.year())
+        
+        // update the total days worked for this year, and the counts for each muscle group
+        for mgw in viewModel.exercisesMasterList {
+            if mgw.date.contains(yearString) {
+                
+                // update the total count
+                if !datesWorkedForCurrentYear.contains(mgw.date) {
+                    datesWorkedForCurrentYear.append(mgw.date)
+                    daysWorkedThisYear += 1
+                }
+                
+                // update the counts for each muscle group
+                if let index = muscleGroupsCounts.firstIndex(where: { $0.name == mgw.muscleGroup }) {
+                    muscleGroupsCounts[index].count += 1
+                }
+            }
+        }
     }
 
     // toggle modal buttons
@@ -247,10 +277,15 @@ struct HomeView: View {
                 if tab == "home" {
                     ScrollView {
                         HStack {
-                            
-                        Text("Days worked out in 2026")
-                            .foregroundStyle(.white)
-                            .font(.custom("PTSans-NarrowBold", size: 25))
+                            HStack {
+                                Text("Days worked out in 2026: ")
+                                    .foregroundStyle(.white)
+                                    .font(.custom("PTSans-NarrowBold", size: 25))
+                                Text("\(daysWorkedThisYear)")
+                                    .foregroundStyle(.white)
+                                    .font(.custom("PTSans-NarrowBold", size: 25))
+                                Spacer()
+                            }
                         Spacer()
                         }
                         .padding(.leading, 33)
@@ -259,7 +294,7 @@ struct HomeView: View {
                         HStack{
                             ForEach(muscleGroupsCounts, id: \.id) { item in
                                 HStack(spacing: 12) {
-                                    Text("59")
+                                    Text("\(item.count)")
                                         .frame(width: 35, height: 25)
                                         .background(item.color)
                                         .cornerRadius(10)

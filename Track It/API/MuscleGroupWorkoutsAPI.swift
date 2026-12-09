@@ -216,5 +216,4 @@ class MuscleGroupWorkoutsAPI {
             print("Error fetching collection: \(error.localizedDescription)")
         }
     }
-    
 }
