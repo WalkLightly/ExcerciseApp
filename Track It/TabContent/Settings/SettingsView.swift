@@ -28,6 +28,7 @@ struct SettingsView: View {
     @State private var showEditModal: Bool = false
     @State private var chosenExName: String = ""
     @State private var chosenExWeight: String = ""
+    @State private var showTodoListModal: Bool = false
 
     @State private var csvFileURL: URL?
     @State private var Workouts: [MuscleGroupWorkout] = []
@@ -113,41 +114,48 @@ struct SettingsView: View {
             }
             .frame(width: 500, height: 1500)
             VStack {
-                HStack(spacing: 150) {
+                HStack(spacing: 100) {
                     Text("Settings")
                         .font(.custom("PTSans-Narrow", size: 55))
                         .padding(.top, 20)
                         .foregroundStyle(.black)
-                   
-                    if let fileURL = generateCSV() {
-                        ShareLink(item: fileURL, preview: SharePreview("Export CSV Data")) {
-//                            Button(action: {
-//                                withAnimation(.smooth(duration: 0.3, extraBounce: 0.4))
-//                                {
-//                                }
-//                            }) {
-//                                Image(systemName: "arrow.down.to.line")
-//                                    .font(.system(size: 30))
-//                                    .foregroundStyle(.black)
-//                            }
-//                            .frame(width: 80, height: 50)
-//                            .background(.chestAccent)
-//                            .cornerRadius(10)
-//                            .padding(.top, 20)
-                            Label("", systemImage: "arrow.down.to.line")
-                                .padding(.leading, 10)
-                                .foregroundColor(.chestAccent)
-                                .cornerRadius(10)
-                                .font(Font.system(size: 45))
+                    VStack {
+                        HStack {
+                            Button {
+                                withAnimation(.smooth(duration: 0.4, extraBounce: 0.2))
+                                {
+                                    showTodoListModal.toggle()
+                                }
+                            } label: {
+                                Label("", systemImage: "list.bullet")
+                                    .foregroundColor(.black)
+                                    .cornerRadius(10)
+                                .font(Font.system(size: 45))                        }
+                            if let fileURL = generateCSV() {
+                                ShareLink(item: fileURL, preview: SharePreview("Export CSV Data")) {
+                                    Label("", systemImage: "arrow.down.to.line")
+                                        .foregroundColor(.black)
+                                        .cornerRadius(10)
+                                        .font(Font.system(size: 35))
+                                }
+                            } else {
+                                Text("Error preparing CSV file")
+                                    .foregroundColor(.red)
+                            }
                         }
-                    } else {
-                        Text("Error preparing CSV file")
-                            .foregroundColor(.red)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
                     }
+                    .background(.absAccent)
+                    .cornerRadius(10)
+                    .padding(.top, 20)
+                    .shadow(
+                        color: .white.opacity(0.9),
+                        radius: 2,
+                        x: 0,
+                        y: 0
+                    )
                 }
-                //.padding(.leading, -200)
-              
-//                Text("\(MuscleGroupData.first(where: { $0.name == "Legs" })?.standardWorkout.joined(separator: ", "))").foregroundStyle(.white)
                 ScrollView {
                     LazyVStack (spacing: 12) {
                         ForEach(MuscleGroups, id: \.self) { muscle in
@@ -267,6 +275,12 @@ struct SettingsView: View {
                 }
                 .frame(width: 500, height: 700)
             }
+            
+            VStack {
+                ToDoListModal()
+            }
+            .frame(width: 600, height: 1000)
+            .offset(x: showTodoListModal ? 0 : 2000, y: 60)
             
             if showEditModal {
                 EditExcerciseDetailsModalView(name: $chosenExName, startingWeight: $chosenExWeight, showEditModal: $showEditModal, updateDetails: {})
