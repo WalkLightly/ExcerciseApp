@@ -224,6 +224,7 @@ struct SettingsView: View {
                                                     }
                                                 }
                                             }
+                                            .padding(.bottom, 5)
                                         }
                                     }
                                     .frame(width: 370)

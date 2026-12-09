@@ -21,6 +21,24 @@ var MuscleGroupColorMap: [String: Color] = [
     "Forearms": .forearmsAccent
 ]
 
+struct MuscleGroupItem: Identifiable {
+    let id = UUID()
+    let name: String
+    let color: Color
+    var count: Int
+}
+
+let muscleGroupsCounts: [MuscleGroupItem] = [
+    .init(name: "Cardio", color: .cardioAccent, count:  0),
+    .init(name: "Legs", color: .legsAccent, count:  0),
+    .init(name: "Chest", color: .chestAccent, count:  0),
+    .init(name: "Triceps", color: .tricepsAccent, count:  0),
+    .init(name: "Abs", color: .absAccent,  count: 0),
+    .init(name: "Shoulders", color: .shouldersAccent, count: 0),
+    .init(name: "Forearms", color: .forearmsAccent,  count: 0),
+    .init(name: "Back", color: .backAccent, count:  0),
+    .init(name: "Biceps", color: .bicepsAccent, count:  0)
+]
 struct HomeView: View {
     @State private var dateHolder = DateHolder()
     
@@ -47,6 +65,7 @@ struct HomeView: View {
     @State private var newExcerciseName: String = ""
     @State private var showMuscleGroupDropdown: Bool = false
     @State var newMuscleGroupWorkout: MuscleGroupWorkout
+    @State var muscleGroupsData: [MuscleGroup] = []
     
     @State private var allExercises: [Excercise] = []
 
@@ -69,6 +88,8 @@ struct HomeView: View {
         allExercises = try await viewModel.getAllExercises()
         try await viewModel.getWorkoutsForDate(date: selectedDate)
         currentMeasurements = try await viewModel.getCurrentMeasurements()
+        
+        muscleGroupsData = try await viewModel.getMuscleGroupData()
     }
 
     // toggle modal buttons
@@ -93,6 +114,24 @@ struct HomeView: View {
         
     }
     
+    func addMuscleStandardMuscleGroupExercises() {
+        
+        var standardWorkouts = muscleGroupsData.first(where: { $0.name == newMuscleGroup })?.standardWorkout ?? [""]
+        
+        
+        for workout in standardWorkouts {
+            newExcercises.append(
+                ExcerciseWorkout(
+                    name: workout,
+                    location: "",
+                    muscleGroup: newMuscleGroup,
+                    sets: [],
+                    isAddedIn: true
+                )
+            )
+        }
+    }
+    
     func addNewMuscleGroup() { showAddWorkoutDayMuscleGroup = true }
     func addNewExcercise() { showAddExerciseModal = true }
     
@@ -107,6 +146,10 @@ struct HomeView: View {
         Task {
             try await viewModel.getWorkoutsForDate(date: date)
         }
+    }
+    
+    private var sortedGroups: [String] {
+        MuscleGroupColorMap.keys.sorted()
     }
     
     var body: some View {
@@ -200,14 +243,42 @@ struct HomeView: View {
                         .offset(y: 70)
                     }
                 }
-                
                 Spacer()
                 if tab == "home" {
                     ScrollView {
+                        HStack {
+                            
+                        Text("Days worked out in 2026")
+                            .foregroundStyle(.white)
+                            .font(.custom("PTSans-NarrowBold", size: 25))
+                        Spacer()
+                        }
+                        .padding(.leading, 33)
+                        .padding(.top, -5)
+                        .padding(.bottom, -5)
+                        HStack{
+                            ForEach(muscleGroupsCounts, id: \.id) { item in
+                                HStack(spacing: 12) {
+                                    Text("59")
+                                        .frame(width: 35, height: 25)
+                                        .background(item.color)
+                                        .cornerRadius(10)
+                                        .foregroundStyle(.black)
+                                        .font(.custom("PTSans-NarrowBold", size: 20))
+                                }
+                                .shadow(
+                                    color: Color.black.opacity(0.4),
+                                    radius: 2,
+                                    x: 1,
+                                    y: 2
+                                )
+                            }
+                        }
+                        .padding(.bottom, -12)
                         CalendarView(changeDate: changeSelectedDate, workoutData: viewModel.exercisesMasterList, selectedDate: selectedDate)
                             .frame(width: 430)
                             .environmentObject(dateHolder)
-                            .padding(.top, 8)
+                            .padding(.top, 25)
                         WorkoutDayView(
                             addNewSet: addNewSet,
                             addNewMuscleGroup: addNewMuscleGroup,
@@ -397,7 +468,7 @@ struct HomeView: View {
                                                 .font(
                                                     .custom(
                                                         "PTSans-Narrow",
-                                                        size: 35
+                                                        size: 30
                                                     )
                                                 )
                                                 .foregroundStyle(.white)
@@ -438,7 +509,7 @@ struct HomeView: View {
                                                                 .font(
                                                                     .custom(
                                                                         "PTSans-Narrow",
-                                                                        size: 25
+                                                                        size: 30
                                                                     )
                                                                 )
                                                                 .padding(.leading, 5)
@@ -471,7 +542,21 @@ struct HomeView: View {
                                             nil
                                         
                                     )
-                                    Spacer()
+                                    Button {
+                                        addMuscleStandardMuscleGroupExercises()
+                                    } label: {
+                                        Text("Standard")
+                                            .font(
+                                                .custom(
+                                                    "PTSans-NarrowBold",
+                                                    size: 18
+                                                )
+                                            )
+                                            .foregroundStyle(.brown)
+                                    }
+                                    .padding(.top, 5)
+                                    .padding(.leading, -15)
+                                    .padding(.trailing, 10)
                                     Button {
                                         newExcercises.insert(
                                             ExcerciseWorkout(
@@ -484,17 +569,16 @@ struct HomeView: View {
                                             at: 0
                                         )
                                     } label: {
-                                        Text("Add")
+                                        Text("New")
                                             .font(
                                                 .custom(
                                                     "PTSans-NarrowBold",
-                                                    size: 25
+                                                    size: 18
                                                 )
                                             )
                                             .foregroundStyle(.steelBlue)
                                     }
                                     .padding(.top, 5)
-                                    .padding(.trailing, 15)
                                 }
                                 ScrollView {
                                     ForEach($newExcercises, id: \.self) {

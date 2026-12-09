@@ -80,5 +80,17 @@ class HomeViewModel: ObservableObject {
             return []
         }
     }
+    
+    func getMuscleGroupData() async throws -> [MuscleGroup] {
+        
+        var data: [MuscleGroup] = []
+        do {
+            data = try await MuscleGroupsAPI.shared.getAllMuscleGroups()
+        } catch {
+            print("error fetching musclegroup stuffs")
+        }
+        
+        return data
+    }
 }
     
