@@ -279,7 +279,7 @@ struct HomeView: View {
                     ScrollView {
                         HStack {
                             HStack {
-                                Text("Days worked out in 2026: ")
+                                Text("Total Workouts for 2026: ")
                                     .foregroundStyle(.white)
                                     .font(.custom("PTSans-NarrowBold", size: 25))
                                 Text("\(daysWorkedThisYear)")
