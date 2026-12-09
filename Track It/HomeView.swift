@@ -43,7 +43,8 @@ struct HomeView: View {
     @State private var dateHolder = DateHolder()
     
     @StateObject private var viewModel = HomeViewModel()
-
+    @GestureState private var pressingID: MuscleGroupItem.ID? = nil
+    
     @State private var selectedDate: String = ""
     
     @State private var tab: String = "home"
@@ -293,20 +294,39 @@ struct HomeView: View {
                         .padding(.bottom, -5)
                         HStack{
                             ForEach(muscleGroupsCounts, id: \.id) { item in
-                                HStack(spacing: 12) {
-                                    Text("\(item.count)")
-                                        .frame(width: 35, height: 25)
-                                        .background(item.color)
-                                        .cornerRadius(10)
-                                        .foregroundStyle(.black)
-                                        .font(.custom("PTSans-NarrowBold", size: 20))
-                                }
-                                .shadow(
-                                    color: Color.black.opacity(0.4),
-                                    radius: 2,
-                                    x: 1,
-                                    y: 2
-                                )
+                                let isThisItemPressed = pressingID == item.id
+                                
+                                Rectangle()
+                                    .fill(item.color)
+                                    .frame(width: 35, height: 35)
+                                    .clipShape(Capsule())
+                                    .overlay {
+                                        Text("\(item.count)")
+                                            .foregroundStyle(.black)
+                                            .font(.custom("PTSans-NarrowBold", size: 20))
+                                    }
+                                    .overlay(alignment: .top) {
+                                        if isThisItemPressed {
+                                            Text(item.name)
+                                                .font(.caption2.weight(.semibold))
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 4)
+                                                .background(.ultraThinMaterial, in: Capsule())
+                                                .offset(y: -30)
+                                                .allowsHitTesting(false)
+                                                .transition(.opacity)
+                                                .frame(width: 200)
+                                        }
+                                    }
+                                    .gesture(
+                                        LongPressGesture(minimumDuration: 1)
+                                            .updating($pressingID) { currentState, state, _ in
+                                                if currentState {
+                                                    state = item.id
+                                                }
+                                            }
+                                    )
+                                    .animation(.easeInOut(duration: 0.15), value: pressingID)
                             }
                         }
                         .padding(.bottom, -12)
