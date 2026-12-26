@@ -78,4 +78,38 @@ class ExcercisesAPI {
             "Successfully created a new document with an empty array."
         )
     }
+    
+    func removeExcerciseFromWorkout(id: String, name: String) async throws -> Void {
+        let docRef = db.collection("muscle_group_workouts").document(id)
+        
+            let normalizedTarget = name
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+
+        _ = try await db.runTransaction { transaction, errorPointer in
+            let snapshot: DocumentSnapshot
+            do {
+                snapshot = try transaction.getDocument(docRef)
+            } catch let error as NSError {
+                errorPointer?.pointee = error
+                return nil
+            }
+            
+            guard let data = snapshot.data(),
+                  let exercises = data["exercises"] as? [[String: Any]] else {
+                return nil
+            }
+            
+            let updatedExercises = exercises.filter { exercise in
+                guard let name = exercise["name"] as? String else { return true }
+                return name
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .lowercased() != normalizedTarget
+            }
+            
+            transaction.updateData(["exercises": updatedExercises], forDocument: docRef)
+            
+            return nil
+        }
+    }
 }

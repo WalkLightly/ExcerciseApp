@@ -45,10 +45,12 @@ struct WorkoutDayExerciseView: View {
                             .foregroundStyle(.darkBlue)
                             .padding(.leading, 10)
                             .padding(.top, 10)
-                        
                     }
                     Spacer()
                     Button {
+                        Task {
+                            try await viewModel.removeExerciseFromDay(id: muscleGroupWorkoutId, exerciseName: excercise.name)
+                        }
                     } label: {
                         Image(
                             systemName:
@@ -108,7 +110,7 @@ struct WorkoutDayExerciseView: View {
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 10)
                         }
-                        .frame( width: 50, height: 30)
+                        .frame( width: 55, height: 30)
                         .background(.grayBlue)
                         .cornerRadius(5)
                         .padding(.leading, 15)
@@ -141,28 +143,31 @@ struct WorkoutDayExerciseView: View {
                     
                 }
                 HStack(spacing: 30) {
-                    HStack(spacing: 0) {
-                        ForEach(excercise.sets, id: \.self) {
-                            excerciseSet in
-                            VStack {
-                                Text(excerciseSet)
-                                    .font(
-                                        .custom(
-                                            "Inder-Regular",
-                                            size: 18
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 0) {
+                            ForEach(excercise.sets, id: \.self) {
+                                excerciseSet in
+                                VStack {
+                                    Text(excerciseSet)
+                                        .font(
+                                            .custom(
+                                                "Inder-Regular",
+                                                size: 18
+                                            )
                                         )
-                                    )
-                                    .foregroundStyle(.white)
+                                        .foregroundStyle(.white)
+                                }
+                                .frame(width: 60, height: 30)
+                                .background(.brown)
+                                .cornerRadius(12)
+                                .padding(.leading, 5)
+                                
                             }
-                            .frame(width: 50, height: 30)
-                            .background(.brown)
-                            .cornerRadius(20)
-                            .padding(.leading, 5)
-                            
+                            Spacer()
                         }
-                        Spacer()
                     }
                     .frame(width: 250, height: 35)
+                    .padding(.trailing, 10)
                     Button {
                         addNewSet(muscleGroupWorkoutId, excercise.name)
                     } label: {

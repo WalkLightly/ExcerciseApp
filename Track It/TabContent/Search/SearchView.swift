@@ -39,11 +39,11 @@ struct SearchView: View {
     var ex5Date: String = "10/2/2026"
     
 
-    var ex1: [String] = ["1","200","34","40"]
-    var ex2: [String] = ["1","200","34","40"]
-    var ex3: [String] = ["1","200","34","40"]
-    var ex4: [String] = ["1","200","34","40"]
-    var ex5: [String] = ["1","200","34","40"]
+    var ex1: [String] = ["1","200.5","34","40"]
+    var ex2: [String] = ["1","200.5","34","40"]
+    var ex3: [String] = ["1","200.5","34","40"]
+    var ex4: [String] = ["1","200.5","34","40"]
+    var ex5: [String] = ["1","200.5","34","40"]
     
     @State private var workouts: [MuscleGroupWorkout] = []
     

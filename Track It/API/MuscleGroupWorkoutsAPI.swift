@@ -89,9 +89,7 @@ class MuscleGroupWorkoutsAPI {
 
     func addNewMuscleGroupWorkout(workout: MuscleGroupWorkout) async throws {
 
-        // TODO: Also add the exercies into the exercises collection
         var exerciseDictionaries: [[String: Any]] = []
-        
         
         for exc in workout.exercises {
             exerciseDictionaries.append(exc.toDictionary)
@@ -103,11 +101,10 @@ class MuscleGroupWorkoutsAPI {
             .whereField("muscleGroup", isEqualTo: workout.muscleGroup)  // <-- Second where statement
 
         do {
-            // 2. Execute the query to find matching documents
             let snapshot = try await query.getDocuments()
 
             if let existingDocument = snapshot.documents.first {
-                // we found one, so just update it
+
                 let docRef = existingDocument.reference
                 try await docRef.updateData([
                     "exercises": FieldValue.arrayUnion(exerciseDictionaries)
@@ -132,6 +129,14 @@ class MuscleGroupWorkoutsAPI {
                 "Error processing Firestore operation: \(error.localizedDescription)"
             )
         }
+    }
+    
+    func addExerciseToWorkout(id: String, exerciseName: String, muscleGroup: String) async throws -> Void {
+//        name: "Hack Squat",
+//        location: "",
+//        muscleGroup: "Legs",
+//        sets: ["12"],
+        
     }
 
     func removeExerciseFromWorkout(workoutId: String, exerciseName: String)

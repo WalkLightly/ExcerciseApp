@@ -92,5 +92,13 @@ class HomeViewModel: ObservableObject {
         
         return data
     }
+    
+    func removeExerciseFromDay(id: String, exerciseName: String) async throws -> Void {
+        do {
+            try await ExcercisesAPI.shared.removeExcerciseFromWorkout(id: id, name: exerciseName)
+        } catch {
+            print("error removing the exercise")
+        }
+    }
 }
     

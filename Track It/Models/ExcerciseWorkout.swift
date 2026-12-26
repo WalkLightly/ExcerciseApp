@@ -26,7 +26,7 @@ struct MockExcData {
             name: "Bulgarian Split Squat DB",
             location: "",
             muscleGroup: "Legs",
-            sets: ["12", "1"],
+            sets: ["102.6", "100", "100", "200", "304", "200"],
             isAddedIn: true
         ),
         ExcerciseWorkout(
