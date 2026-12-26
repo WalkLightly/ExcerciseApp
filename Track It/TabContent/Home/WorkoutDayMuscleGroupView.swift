@@ -22,10 +22,16 @@ struct WorkoutDayMuscleGroupView: View {
     @State private var workoutToDeleteId: String = ""
     @State private var newExcerciseName: String = ""
     @Binding var allExercises: [Excercise]
+    let refreshDataForDay: () -> Void
 
     func deleteExcercise() {
         //excercises.remove(atOffsets: offsets)
         isEditing = false
+        Task {
+            try await viewModel.deleteMuscleGroupWorkout(id: muscleGroupWorkoutId)
+            refreshDataForDay()
+        }
+        
     }
 
     var body: some View {
@@ -80,7 +86,8 @@ struct WorkoutDayMuscleGroupView: View {
                             WorkoutDayExerciseView(
                                 addNewSet: addNewSet,
                                 excercise: $excercise,
-                                muscleGroupWorkoutId: muscleGroupWorkoutId
+                                muscleGroupWorkoutId: muscleGroupWorkoutId,
+                                refreshDataForDay: refreshDataForDay
                             )
                         } else {
                             VStack {
@@ -144,37 +151,11 @@ struct WorkoutDayMuscleGroupView: View {
                                                 )
                                         }
                                         Button {
-                                            print(muscleGroupWorkoutId)
-//                                            excercise.isAddedIn = true
-//                                            excercise.name = newExcerciseName
-//                                            newExcerciseName = ""
-                                            
-                                            // PAS THIS TO THE VIEW MODEL, ALONG WITH THE MUSCLEGROUPWORKOUTID
-                                            // ExcerciseWorkout(
-                                        //    name: newExcerciseName,
-                                        //    location: "",
-                                        //    muscleGroup: newMuscleGroup,
-                                        //    sets: [],
-                                        //    isAddedIn: false
-                                            
-                                            // NEW METHOD CALLED ADD EXCERCISE TO WORKOUT MUSCLE GROUP
-                                            //   ExcerciseWorkout(
-//                                            name: "Hack Squat",
-//                                            location: "",
-//                                            muscleGroup: "Legs",
-//                                            sets: ["12"],
-//                                            isAddedIn: true
-//                                        ),
-                                            
-                                           // newMuscleGroup = "Muscle Group"
-                                            //newExcercises = []
-                                            
-//                                            Task {
-//                                                
-//                                                try await viewModel.addNewWorkoutDay(workout: newMuscleGroupWorkout)
-//                                                
-//                                                // try await viewModel.getWorkoutsForDate(date: selectedDate)
-//                                            }
+                                            Task {
+                                                try await viewModel.addExerciseToWorkout(id: muscleGroupWorkoutId, exerciseName: newExcerciseName, muscleGroup: muscleGroup)
+                                                
+                                                refreshDataForDay()
+                                            }
                                         } label: {
                                             Text("Save")
                                                 .font(
@@ -290,6 +271,7 @@ struct WorkoutDayMuscleGroupView: View {
         excercises: .constant([]),
         muscleGroupWorkoutId: "",
         deleteMuscleGroupWorkout: { _ in },
-        allExercises: .constant([])
+        allExercises: .constant([]),
+        refreshDataForDay: {}
     )
 }

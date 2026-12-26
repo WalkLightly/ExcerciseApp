@@ -20,6 +20,7 @@ struct WorkoutDayView: View {
     let selectedDate: String
     let deleteMuscleGroupWorkout: (String) -> Void
     @Binding var allExercises: [Excercise]
+    let refreshDataForDay: () -> Void
 
     
     var body: some View {
@@ -50,7 +51,8 @@ struct WorkoutDayView: View {
                             excercises: $exc.exercises,
                             muscleGroupWorkoutId: exc.id,
                             deleteMuscleGroupWorkout: deleteMuscleGroupWorkout,
-                            allExercises: $allExercises)
+                            allExercises: $allExercises,
+                            refreshDataForDay: refreshDataForDay)
                     }
                     .frame(width: 380, height: 450)
                     
@@ -86,5 +88,6 @@ struct WorkoutDayView: View {
 }
 
 #Preview {
-    WorkoutDayView(addNewSet: { _ , _ in }, addNewMuscleGroup: {}, workoutData: .constant([]), selectedDate: "06/18/2026", deleteMuscleGroupWorkout: {_ in}, allExercises: .constant([]))
+    WorkoutDayView(addNewSet: { _ , _ in }, addNewMuscleGroup: {}, workoutData: .constant([]), selectedDate: "06/18/2026", deleteMuscleGroupWorkout: {_ in}, allExercises: .constant([]),
+                   refreshDataForDay: {})
 }

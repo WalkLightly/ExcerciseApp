@@ -100,5 +100,22 @@ class HomeViewModel: ObservableObject {
             print("error removing the exercise")
         }
     }
+    
+    func deleteMuscleGroupWorkout(id: String) async throws -> Void {
+        do {
+            try await MuscleGroupWorkoutsAPI.shared.deleteMuscleGroupWorkout(id: id)
+        } catch {
+            print("Error deleting Muscle Group from Workout")
+        }
+    }
+    
+    func addExerciseToWorkout(id: String, exerciseName: String, muscleGroup: String) async throws -> Void {
+        do {
+            try await MuscleGroupWorkoutsAPI.shared.addExerciseToWorkout(id: id, exerciseName: exerciseName, muscleGroup: muscleGroup)
+        } catch {
+            print("Error adding new exercises to workout day")
+        }
+    }
+
 }
     

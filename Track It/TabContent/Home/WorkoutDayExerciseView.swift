@@ -17,6 +17,7 @@ struct WorkoutDayExerciseView: View {
     @State private var newStartingWeight: String = ""
     
     @State private var excercisesList: [Excercise] = []
+    let refreshDataForDay: () -> Void
 
     func getStartingWeightForExcercise(name: String) -> String {
         return excercisesList.first(where: { $0.name == name})?.startingWeight ?? ""
@@ -29,6 +30,8 @@ struct WorkoutDayExerciseView: View {
     func updateStartingWeightForExcercise() {
         Task {
             try await viewModel.updateStartingWeightForExcercise(name: excercise.name, newWeight: newStartingWeight)
+            
+            refreshDataForDay()
         }
     }
     
@@ -50,6 +53,8 @@ struct WorkoutDayExerciseView: View {
                     Button {
                         Task {
                             try await viewModel.removeExerciseFromDay(id: muscleGroupWorkoutId, exerciseName: excercise.name)
+                            
+                            refreshDataForDay()
                         }
                     } label: {
                         Image(
@@ -203,6 +208,7 @@ struct WorkoutDayExerciseView: View {
     WorkoutDayExerciseView(
         addNewSet: {_, _ in },
         excercise: .constant(ex2),
-        muscleGroupWorkoutId: ""
+        muscleGroupWorkoutId: "",
+        refreshDataForDay: {}
     )
 }

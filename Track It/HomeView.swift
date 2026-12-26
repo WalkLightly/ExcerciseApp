@@ -145,6 +145,13 @@ struct HomeView: View {
         
     }
     
+    func refreshDataForDay() -> Void {
+        Task {
+            // refresh the data
+            try await fetchData()
+        }
+    }
+    
     func addMuscleStandardMuscleGroupExercises() {
         
         var standardWorkouts = muscleGroupsData.first(where: { $0.name == newMuscleGroup })?.standardWorkout ?? [""]
@@ -340,7 +347,9 @@ struct HomeView: View {
                             workoutData: $viewModel.exercisesForToday,
                             selectedDate: selectedDate,
                             deleteMuscleGroupWorkout: deleteMuscleGroupWorkout,
-                            allExercises: $allExercises)
+                            allExercises: $allExercises,
+                            refreshDataForDay: refreshDataForDay
+                        )
                         .padding(.top, 30)
                         .padding(.bottom, 10)
                     }
@@ -742,6 +751,8 @@ struct HomeView: View {
                                                             newExcerciseName
                                                             newExcerciseName =
                                                             ""
+                                                            
+                                                            refreshDataForDay()
                                                         } label: {
                                                             Text("Save")
                                                                 .font(

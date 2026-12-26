@@ -132,11 +132,27 @@ class MuscleGroupWorkoutsAPI {
     }
     
     func addExerciseToWorkout(id: String, exerciseName: String, muscleGroup: String) async throws -> Void {
-//        name: "Hack Squat",
-//        location: "",
-//        muscleGroup: "Legs",
-//        sets: ["12"],
-        
+        do {
+            
+            let docRef = db.collection("muscle_group_workouts").document(id)
+
+            let newExercise: [String: Any] = [
+                "location": "",
+                "muscleGroup": muscleGroup,
+                "name": exerciseName,
+                "sets": []
+            ]
+
+            try await docRef.updateData([
+                "exercises": FieldValue.arrayUnion([newExercise])
+            ])
+            
+            print(
+                "Successfully created a new document with an empty array."
+            )
+        } catch {
+            print("Error adding new exercise")
+        }
     }
 
     func removeExerciseFromWorkout(workoutId: String, exerciseName: String)
@@ -219,6 +235,14 @@ class MuscleGroupWorkoutsAPI {
                         
         } catch {
             print("Error fetching collection: \(error.localizedDescription)")
+        }
+    }
+    
+    func deleteMuscleGroupWorkout(id: String) async throws -> Void {
+        do {
+            try await db.collection("muscle_group_workouts").document(id).delete()
+        } catch {
+            print("Error deleting muscle group workout")
         }
     }
 }
