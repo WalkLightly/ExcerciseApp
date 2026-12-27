@@ -21,7 +21,7 @@ var MuscleGroupColorMap: [String: Color] = [
     "Forearms": .forearmsAccent
 ]
 
-struct MuscleGroupItem: Identifiable {
+struct MuscleGroupItem: Identifiable, Hashable {
     let id = UUID()
     let name: String
     let color: Color
@@ -39,6 +39,7 @@ var muscleGroupsCounts: [MuscleGroupItem] = [
     .init(name: "Back", color: .backAccent, count:  0),
     .init(name: "Biceps", color: .bicepsAccent, count:  0)
 ]
+
 struct HomeView: View {
     @State private var dateHolder = DateHolder()
     
@@ -60,6 +61,7 @@ struct HomeView: View {
     @State private var showAddExerciseModal: Bool = false
     @State private var showAddWorkoutDayMuscleGroup: Bool = false
     @State private var showMeasurementsModal: Bool = false
+    @State private var showYearlyBreakdown: Bool = true;
 
     @State private var newMuscleGroup: String = "Muscle Group"
     @State private var newExcercises: [ExcerciseWorkout] = []
@@ -887,13 +889,20 @@ struct HomeView: View {
                 .frame(width: 600, height: 1000)
                 .offset(x: showMeasurementsModal ? 30 : 2000, y: -10)
             //}
-
+            
+                VStack {
+                    YearlyBreakdownModal()
+                }
+                .frame(width: 430, height: 700)
+                .offset(x: showYearlyBreakdown ? 0 : 2000, y: 60)
+                .background(.white)
         }
         .edgesIgnoringSafeArea(.all)
         .frame(width: 400, height: 1000)
         .onAppear() {
             muscleGroupToAddSetTo = ""
             excerciseSetName = ""
+            //showYearlyBreakdown = false
             let dateStr = CalendarHelper().formattedDate()
             selectedDate = dateStr
             
