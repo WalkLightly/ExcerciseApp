@@ -12,7 +12,7 @@ struct MuscleGroupItemYearBreakdown: Identifiable, Hashable {
     var id: String
     var year: String
     // each index is the month
-    var counts: [[MonthlyMuscleGroupItem]]
+    var counts: [MonthlyMuscleGroupItem]
     var daysWorked: Int
 }
 
@@ -65,7 +65,7 @@ struct YearlyBreakdownModal: View {
                 // add new object to the breakdowndata array with the new year
                 breakdownData.append(
                     .init(id: year, year: year,
-                          counts: initMonthlyCountsForYear(),
+                          counts: initCountsForYear(),
                           daysWorked: 0
                          )
                 )
@@ -74,33 +74,28 @@ struct YearlyBreakdownModal: View {
             // find the correct index and update that information for the month and year
             for i in breakdownData.indices {
                 if breakdownData[i].year == year {
-                    // update the count for the correct month
-                    var monthlyCounts = breakdownData[i].counts[month - 1]
                     
-                    if let index = monthlyCounts.firstIndex(where: { $0.name == muscleGroup }) {
-                        monthlyCounts[index].count += 1
+                    if let index = breakdownData[i].counts.firstIndex(where: { $0.name == muscleGroup }) {
+                        breakdownData[i].counts[index].count += 1
+                        muscleGroupsCounts[index].count += 1
                     }
-                    breakdownData[i].counts[month - 1] = monthlyCounts
                 }
                 
             }
         }
     }
     
-    func getDataForYear(year: String) -> [[MonthlyMuscleGroupItem]] {
-        var data: [[MonthlyMuscleGroupItem]] = [[]]
+    func getDataForYear(year: String) -> [MonthlyMuscleGroupItem] {
+        var data: [MonthlyMuscleGroupItem] = []
         
         // grab the data for the year passed in
-        data = breakdownData.first(where: { $0.year == year })?.counts ?? [[]]
+        data = breakdownData.first(where: { $0.year == year })?.counts ?? []
         
         return data
     }
     
-    func initMonthlyCountsForYear() -> [[MonthlyMuscleGroupItem]] {
-        var counts: [[MonthlyMuscleGroupItem]] = [[]]
-        
-        for i in 0..<12 {
-            counts.append(
+    func initCountsForYear() -> [MonthlyMuscleGroupItem] {
+        return
                 [
                     .init(name: "Cardio", color: .cardioAccent, count: 0, month: ""),
                     .init(name: "Legs", color: .legsAccent, count: 0, month: ""),
@@ -112,17 +107,7 @@ struct YearlyBreakdownModal: View {
                   .init(name: "Back", color: .backAccent, count: 0, month: ""),
                   .init(name: "Biceps", color: .bicepsAccent, count: 0, month: "")
                 ]
-            )
-            
-        }
-        return counts
     }
-    
-//    func getMonthFromIndex(index: Int) -> String {
-//        var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-//        
-//        return months[index]
-//    }
     
     var body: some View {
         VStack {
@@ -131,19 +116,21 @@ struct YearlyBreakdownModal: View {
                     LazyVStack (spacing: 12) {
                         ForEach(yearStrings, id: \.self) { year in
                             VStack {
-                                DisclosureGroup {
-                                    VStack {
-                                            ForEach(Array(getDataForYear(year: year).enumerated()), id: \.offset) { index, yearData in
-                                                Text("\(index)")
-                                                    .foregroundStyle(.black)
-                                                MonthlyView(yearData: yearData)
-                                            }
-                                        }
-                                } label: {
+                                HStack {
                                     Text("\(year)")
                                         .font(.custom("Poppins-Bold", size: 30))
                                         .fontWeight(.bold)
                                         .foregroundStyle(.cornflowerBlue)
+                                    Spacer()
+                                }
+                                HStack {
+                                    ForEach(getDataForYear(year: year), id: \.self) { yearData in
+                                        Text("\(yearData.count)")
+                                            .font(.custom("PTSans-NarrowBold", size: 15))
+                                            .foregroundStyle(.black)
+                                            .frame(width: 30, height: 30)
+                                            .background(yearData.color, in: Capsule())
+                                    }
                                 }
                             }
                             .padding(.horizontal, 10)
@@ -159,7 +146,7 @@ struct YearlyBreakdownModal: View {
             }
             
         }
-        .frame(height: 680)
+        .frame(width: 410, height: 680)
     }
     
     

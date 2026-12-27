@@ -61,7 +61,7 @@ struct HomeView: View {
     @State private var showAddExerciseModal: Bool = false
     @State private var showAddWorkoutDayMuscleGroup: Bool = false
     @State private var showMeasurementsModal: Bool = false
-    @State private var showYearlyBreakdown: Bool = true;
+    @State private var showYearlyBreakdown: Bool = false
 
     @State private var newMuscleGroup: String = "Muscle Group"
     @State private var newExcercises: [ExcerciseWorkout] = []
@@ -70,6 +70,7 @@ struct HomeView: View {
     @State var newMuscleGroupWorkout: MuscleGroupWorkout
     @State var muscleGroupsData: [MuscleGroup] = []
     @State private var daysWorkedThisYear: Int = 0
+    @State private var currentYear: String = ""
     
     @State private var allExercises: [Excercise] = []
 
@@ -288,9 +289,16 @@ struct HomeView: View {
                     ScrollView {
                         HStack {
                             HStack {
-                                Text("Total Workouts for 2026: ")
+                                Text("Total Workouts for")
                                     .foregroundStyle(.white)
                                     .font(.custom("PTSans-NarrowBold", size: 25))
+                                Text("\(currentYear): ")
+                                    .foregroundStyle(.white)
+                                    .font(.custom("PTSans-NarrowBold", size: 25))
+                                    .padding(.leading, -5)
+                                    .onTapGesture {
+                                        showYearlyBreakdown = true
+                                    }
                                 Text("\(daysWorkedThisYear)")
                                     .foregroundStyle(.white)
                                     .font(.custom("PTSans-NarrowBold", size: 25))
@@ -892,20 +900,33 @@ struct HomeView: View {
             
                 VStack {
                     YearlyBreakdownModal()
+                    HStack {
+                        Spacer()
+                        Button{
+                            showYearlyBreakdown = false
+                        } label: {
+                            Text("Close")
+                                .font(.custom("Inder-Regular", size: 25))
+                                .foregroundStyle(.darkBlue)
+                        }
+                        .padding(.trailing, 15)
+                        .padding(.bottom, 5)
+                    }
                 }
-                .frame(width: 430, height: 700)
-                .offset(x: showYearlyBreakdown ? 0 : 2000, y: 60)
+                .frame(width: 430, height: 730)
                 .background(.white)
+                .cornerRadius(10)
+                .offset(x: showYearlyBreakdown ? 0 : 2000, y: 20)
         }
         .edgesIgnoringSafeArea(.all)
         .frame(width: 400, height: 1000)
         .onAppear() {
             muscleGroupToAddSetTo = ""
             excerciseSetName = ""
-            //showYearlyBreakdown = false
+            showYearlyBreakdown = false
             let dateStr = CalendarHelper().formattedDate()
             selectedDate = dateStr
-            
+            currentYear = Date().formatted(.dateTime.year())
 
             Task {
                try await fetchData()
